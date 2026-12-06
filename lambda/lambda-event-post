@@ -1,0 +1,4 @@
+{
+  "httpMethod": "POST",
+  "body": "{\"name\":\"Priya Sharma\",\"email\":\"priya@example.com\",\"department\":\"HR\"}"
+}
