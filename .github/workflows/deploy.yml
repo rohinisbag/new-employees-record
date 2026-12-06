@@ -4,17 +4,14 @@ on:
   push:
     branches:
       - main
-    paths:
-      - "website2/**"
+    
   workflow_dispatch:
 
 permissions:
   contents: read
   id-token: write
 
-defaults:
-  run:
-    working-directory: ./website2/terraform
+
 
 jobs:
   deploy:
