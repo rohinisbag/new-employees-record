@@ -3,7 +3,7 @@ name: Deploy employee directory
 on:
   push:
     branches:
-      - main
+      - master
     
   workflow_dispatch:
 
