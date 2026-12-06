@@ -17,8 +17,8 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      AWS_REGION: ${{ vars.AWS_REGION }}
-      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+      AWS_REGION:  ap-southeast-2
+      TF_STATE_BUCKET: terrafrom-backend-new
 
     steps:
       - name: Check out repository
