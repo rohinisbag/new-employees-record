@@ -16,12 +16,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: terraform
-    env:
-      AWS_REGION: ap-southeast-2
-      TF_STATE_BUCKET: terrafrom-backend-new
+    
 
     steps:
       - name: Check out repository
