@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Directory</title>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; max-width: 750px; margin: 40px auto; padding: 20px; background: #f8fafc; color: #1e293b; }
+        .card { background: #ffffff; padding: 24px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 24px; }
+        h2 { margin-top: 0; font-size: 1.25rem; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+        input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+        button { padding: 10px 16px; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        button:hover { background: #1d4ed8; }
+        button.secondary { background: #475569; }
+        button.secondary:hover { background: #334155; }
+        .status { margin-top: 10px; font-size: 0.9rem; font-weight: 500; }
+        .success { color: #16a34a; }
+        .error { color: #dc2626; }
+        table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.9rem; }
+        th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; }
+        th { background: #f1f5f9; font-weight: 600; }
+        @media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Add New Employee</h2>
+        <form id="employeeForm">
+            <div class="form-grid">
+                <input type="text" id="name" placeholder="Full Name" required>
+                <input type="email" id="email" placeholder="Email Address" required>
+                <input type="text" id="department" placeholder="Department (e.g., IT)" required>
+            </div>
+            <button type="submit">Add Employee</button>
+        </form>
+        <div id="formStatus" class="status"></div>
+    </div>
+
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2 style="margin: 0;">Employees</h2>
+            <button id="refreshBtn" class="secondary" type="button">Refresh List</button>
+        </div>
+        <div id="tableStatus" class="status"></div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Created At</th>
+                </tr>
+            </thead>
+            <tbody id="employeeTableBody">
+                <tr><td colspan="4" style="text-align:center; color:#64748b;">Loading employees...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const API_URL = "__API_URL__";
+
+        const form = document.getElementById("employeeForm");
+        const formStatus = document.getElementById("formStatus");
+        const tableBody = document.getElementById("employeeTableBody");
+        const tableStatus = document.getElementById("tableStatus");
+
+        // GET: Fetch and render employees
+        async function loadEmployees() {
+            tableStatus.textContent = "";
+            try {
+                const res = await fetch(API_URL, { method: "GET" });
+                const data = await res.json();
+
+                if (!res.ok) throw new Error(data.message || "Failed to fetch");
+
+                if (data.length === 0) {
+                    tableBody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b;">No employees found.</td></tr>';
+                    return;
+                }
+
+                tableBody.innerHTML = data.map(emp => `
+                    <tr>
+                        <td>${escapeHtml(emp.name)}</td>
+                        <td>${escapeHtml(emp.email)}</td>
+                        <td>${escapeHtml(emp.department)}</td>
+                        <td>${new Date(emp.createdAt).toLocaleDateString()}</td>
+                    </tr>
+                `).join("");
+            } catch (err) {
+                tableStatus.className = "status error";
+                tableStatus.textContent = "Error loading data: " + err.message;
+            }
+        }
+
+        // POST: Submit new employee
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            formStatus.className = "status";
+            formStatus.textContent = "Saving...";
+
+            const payload = {
+                name: document.getElementById("name").value,
+                email: document.getElementById("email").value,
+                department: document.getElementById("department").value
+            };
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (!res.ok) throw new Error(data.message || "Failed to save");
+
+                formStatus.className = "status success";
+                formStatus.textContent = data.message || "Employee added!";
+                form.reset();
+                loadEmployees(); // Automatically refresh table
+            } catch (err) {
+                formStatus.className = "status error";
+                formStatus.textContent = "Error: " + err.message;
+            }
+        });
+
+        // Basic XSS protection for rendered text
+        function escapeHtml(str) {
+            return String(str || "").replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        document.getElementById("refreshBtn").addEventListener("click", loadEmployees);
+        window.addEventListener("DOMContentLoaded", loadEmployees);
+    </script>
+
+</body>
+</html
