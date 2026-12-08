@@ -16,6 +16,8 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    env:
+      TF_STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
     defaults:
       run:
         working-directory: terraform
@@ -39,6 +41,10 @@ jobs:
 
       - name: Initialize Terraform
         run: |
+          if [ -z "$TF_STATE_BUCKET" ]; then
+            echo "TF_STATE_BUCKET is not configured. Add it as a repository Actions variable." >&2
+            exit 1
+          fi
           terraform init \
             -backend-config="bucket=$TF_STATE_BUCKET" \
             -backend-config="key=employee-directory/terraform.tfstate" \
