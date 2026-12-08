@@ -60,7 +60,7 @@ resource "aws_lambda_function" "employee_api" {
 
   environment {
     variables = {
-      TABLE_NAME    = aws_dynamodb_table.employees.name
+      TABLE_NAME     = aws_dynamodb_table.employees.name
       ALLOWED_ORIGIN = "http://${aws_s3_bucket_website_configuration.site.website_endpoint}"
     }
   }
