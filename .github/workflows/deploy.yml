@@ -17,7 +17,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     env:
-      TF_STATE_BUCKET: arn:aws:s3:::terrafrom-backend-new
+      TF_STATE_BUCKET: terrafrom-backend-new
     defaults:
       run:
         working-directory: terraform
