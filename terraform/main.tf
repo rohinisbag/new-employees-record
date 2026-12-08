@@ -8,7 +8,7 @@ data "archive_file" "lambda" {
   output_path = "${path.module}/lambda.zip"
 }
 
-resource "aws_dynamodb_table" "employees" {
+resource "aws_dynamodb_table" "companys_employees" {
   name         = "employee-table"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "id"
@@ -20,7 +20,7 @@ resource "aws_dynamodb_table" "employees" {
 }
 
 resource "aws_iam_role" "lambda" {
-  name = "employee-directory-lambda-role"
+  name = "companys_employees_directory_lambda_role"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -35,7 +35,7 @@ resource "aws_iam_role" "lambda" {
 }
 
 resource "aws_iam_role_policy" "lambda_dynamodb" {
-  name = "employee-directory-dynamodb-access"
+  name = "companys_employees-directory-dynamodb-access"
   role = aws_iam_role.lambda.id
   policy = replace(
     file("${path.module}/../lambda/iam-role-policy"),
@@ -45,12 +45,12 @@ resource "aws_iam_role_policy" "lambda_dynamodb" {
 }
 
 resource "aws_iam_role_policy_attachment" "lambda_logs" {
-  role       = aws_iam_role.lambda.name
+  role       = companys_employees_aws_iam_role.lambda.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
 resource "aws_lambda_function" "employee_api" {
-  function_name    = "employee-directory-api"
+  function_name    = "companys_employees-directory-api"
   role             = aws_iam_role.lambda.arn
   handler          = "lambdafunction.lambda_handler"
   runtime          = "python3.12"
@@ -67,7 +67,7 @@ resource "aws_lambda_function" "employee_api" {
 }
 
 resource "aws_api_gateway_rest_api" "employee_api" {
-  name        = "employee-directory-api"
+  name        = "companys_employees-directory-api"
   description = "Employee directory API"
 }
 
