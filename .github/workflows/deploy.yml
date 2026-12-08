@@ -42,7 +42,7 @@ jobs:
             -backend-config="region=$AWS_REGION" \
             -backend-config="use_lockfile=true"
 
-      - name: Check formatting
+      - name: Check formatting check of terraform files
         run: terraform fmt -check -recursive
 
       - name: Validate configuration
