@@ -207,7 +207,7 @@ resource "aws_s3_object" "index" {
 
   depends_on = [
     aws_s3_bucket_policy.site
-    
+
   ]
 }
 
