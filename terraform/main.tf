@@ -45,7 +45,7 @@ resource "aws_iam_role_policy" "lambda_dynamodb" {
 }
 
 resource "aws_iam_role_policy_attachment" "lambda_logs" {
-  role       = companys_employees_aws_iam_role.lambda.name
+  role       = aws_iam_role.lambda.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
 }
 
@@ -60,7 +60,7 @@ resource "aws_lambda_function" "employee_api" {
 
   environment {
     variables = {
-      TABLE_NAME     = aws_dynamodb_table.employees.name
+      TABLE_NAME     = aws_dynamodb_table.companys_employees.name
       ALLOWED_ORIGIN = "http://${aws_s3_bucket_website_configuration.site.website_endpoint}"
     }
   }
