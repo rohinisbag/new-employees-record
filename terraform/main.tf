@@ -40,7 +40,7 @@ resource "aws_iam_role_policy" "lambda_dynamodb" {
   policy = replace(
     file("${path.module}/../lambda/iam-role-policy"),
     "__EMPLOYEE_TABLE_ARN__",
-    aws_dynamodb_table.employees.arn
+    aws_dynamodb_table.companys_employees.arn
   )
 }
 
