@@ -12,3 +12,8 @@ output "website_bucket_name" {
   description = "S3 bucket containing index.html."
   value       = aws_s3_bucket.site.bucket
 }
+
+output "cloudfront_url" {
+  description = "Employee Directory CloudFront URL"
+  value       = "https://${aws_cloudfront_distribution.site.domain_name}"
+}

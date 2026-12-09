@@ -61,7 +61,7 @@ resource "aws_lambda_function" "employee_api" {
   environment {
     variables = {
       TABLE_NAME     = aws_dynamodb_table.companys_employees.name
-      ALLOWED_ORIGIN = "http://${aws_s3_bucket_website_configuration.site.website_endpoint}"
+      ALLOWED_ORIGIN = "http://${aws_cloudfront_distribution.site.domain_name}"
     }
   }
 }
@@ -150,8 +150,8 @@ resource "aws_s3_bucket_public_access_block" "site" {
 
   block_public_acls       = true
   ignore_public_acls      = true
-  block_public_policy     = false
-  restrict_public_buckets = false
+  block_public_policy     = true
+  restrict_public_buckets = true
 }
 
 resource "aws_s3_bucket_website_configuration" "site" {
@@ -164,15 +164,33 @@ resource "aws_s3_bucket_website_configuration" "site" {
 
 resource "aws_s3_bucket_policy" "site" {
   bucket = aws_s3_bucket.site.id
-  policy = replace(
-    file("${path.module}/../lambda/s3 bucket/bucket-policy"),
-    "__WEBSITE_BUCKET_ARN__",
-    aws_s3_bucket.site.arn
-  )
 
-  depends_on = [
-    aws_s3_bucket_public_access_block.site
-  ]
+  policy = jsonencode({
+    Version = "2012-10-17"
+
+    Statement = [
+      {
+        Sid    = "AllowCloudFrontAccess"
+        Effect = "Allow"
+
+        Principal = {
+          Service = "cloudfront.amazonaws.com"
+        }
+
+        Action = [
+          "s3:GetObject"
+        ]
+
+        Resource = "${aws_s3_bucket.site.arn}/*"
+
+        Condition = {
+          StringEquals = {
+            "AWS:SourceArn" = aws_cloudfront_distribution.site.arn
+          }
+        }
+      }
+    ]
+  })
 }
 
 locals {
@@ -188,7 +206,54 @@ resource "aws_s3_object" "index" {
   source_hash  = md5(local.website_html)
 
   depends_on = [
-    aws_s3_bucket_policy.site,
-    aws_api_gateway_stage.employee_api
+    aws_s3_bucket_policy.site
+    
   ]
+}
+
+resource "aws_cloudfront_origin_access_control" "site" {
+  name                              = "employee-directory-oac"
+  description                       = "CloudFront access to private S3 bucket"
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
+}
+
+resource "aws_cloudfront_distribution" "site" {
+  enabled             = true
+  default_root_object = "index.html"
+  comment             = "Employee Directory Website"
+
+  origin {
+    domain_name              = aws_s3_bucket.site.bucket_regional_domain_name
+    origin_id                = "employee-directory-s3-origin"
+    origin_access_control_id = aws_cloudfront_origin_access_control.site.id
+  }
+
+  default_cache_behavior {
+    allowed_methods = ["GET", "HEAD", "OPTIONS"]
+    cached_methods  = ["GET", "HEAD"]
+
+    target_origin_id = "employee-directory-s3-origin"
+
+    viewer_protocol_policy = "redirect-to-https"
+
+    forwarded_values {
+      query_string = false
+
+      cookies {
+        forward = "none"
+      }
+    }
+  }
+
+  restrictions {
+    geo_restriction {
+      restriction_type = "none"
+    }
+  }
+
+  viewer_certificate {
+    cloudfront_default_certificate = true
+  }
 }
