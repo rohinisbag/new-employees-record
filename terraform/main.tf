@@ -9,7 +9,7 @@ data "archive_file" "lambda" {
 }
 
 resource "aws_dynamodb_table" "companys_employees" {
-  name         = "employee-table"
+  name         = "companys_employees-table"
   billing_mode = "PAY_PER_REQUEST"
   hash_key     = "id"
 
